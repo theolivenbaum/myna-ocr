@@ -28,3 +28,4 @@ data/
 *.log
 opb_*/
 release/check/
+!dotnet/src/MynaOcr/Core/Resources/*.bin
