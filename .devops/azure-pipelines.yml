@@ -6,13 +6,11 @@
 #   MynaOCR             dotnet/src/MynaOcr          the library (NanoOCR's page-type model embedded)
 #   MynaOCR.Models      dotnet/src/MynaOcr.Models   the released model folder (Hugging Face greasebird/myna-ocr,
 #                                                   Apache-2.0) embedded; depends on MynaOCR
-#   MynaOCR.Cli         dotnet/src/MynaOcr.Cli      the myna-ocr .NET tool, models built in: a small pointer package ...
-#   MynaOCR.Cli.<rid>                               ... and one package per runtime (RuntimeIdentifiers in the csproj),
-#                                                   each with only that platform's PDFium and SkiaSharp
 #
+# The myna-ocr CLI (dotnet/src/MynaOcr.Cli) is a development tool and is not published; the pipeline only runs it to
+# download the models.
 # The model weights are not in git. The pipeline fetches them with the tool's own download command into dotnet/models
 # (git-ignored), which MynaOcr.Models.csproj embeds (MynaModelsDir); packing MynaOCR.Models fails without them.
-# The RID packages are pushed before the pointer package, so an install never finds the pointer without its target.
 
 variables:
   projectLibrary:     './dotnet/src/MynaOcr/MynaOcr.csproj'
@@ -90,26 +88,10 @@ steps:
     projects: '$(projectModels)'
     arguments: '-c $(buildConfiguration) -o $(packageDir) /p:Version=$(targetVersion) "/p:MynaModelsDir=$(modelsDir)"'
 
-- task: DotNetCoreCLI@2
-  displayName: 'pack MynaOCR.Cli (pointer + one package per runtime)'
-  inputs:
-    command: 'custom'
-    custom: 'pack'
-    projects: '$(projectCli)'
-    arguments: '-c $(buildConfiguration) -o $(packageDir) /p:Version=$(targetVersion) "/p:MynaModelsDir=$(modelsDir)"'
-
 - task: NuGetCommand@2
-  displayName: 'push MynaOCR, MynaOCR.Models and the MynaOCR.Cli runtime packages'
+  displayName: 'push MynaOCR and MynaOCR.Models'
   inputs:
     command: 'push'
-    packagesToPush: '$(packageDir)/*.nupkg;!$(packageDir)/MynaOCR.Cli.$(targetVersion).nupkg'
-    nuGetFeedType: 'external'
-    publishFeedCredentials: 'nuget-curiosity-org'
-
-- task: NuGetCommand@2
-  displayName: 'push the MynaOCR.Cli pointer package'
-  inputs:
-    command: 'push'
-    packagesToPush: '$(packageDir)/MynaOCR.Cli.$(targetVersion).nupkg'
+    packagesToPush: '$(packageDir)/*.nupkg'
     nuGetFeedType: 'external'
     publishFeedCredentials: 'nuget-curiosity-org'
