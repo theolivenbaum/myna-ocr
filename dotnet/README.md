@@ -1,5 +1,10 @@
 # MynaOCR (.NET)
 
+> **This port has moved.** It now lives in [curiosity-ai/nano-ocr](https://github.com/curiosity-ai/nano-ocr) as
+> **NanoOCR** (packages `NanoOCR`, `NanoOCR.Models` and the `NanoOCR.Cli` tool), imported with its history up to
+> `31ec8a7`, with the model folder committed. The code below is kept for reference and is no longer published:
+> no further `MynaOCR` packages are published from here (`.devops/azure-pipelines.yml.disabled`).
+
 A pure C# (.NET 11) port of the Myna OCR pipeline (`myna_ocr/`, Python package 1.0.0): PDFs (text layer, OCR of scans and
 image areas, hybrid pages) and images (PNG, JPEG, TIFF incl. multi-page, ...) to reading-order HTML and JSON with boxes,
 with layout, tables, math (text layer and scans), 26 scripts and strike / underline marks. It runs the released model
